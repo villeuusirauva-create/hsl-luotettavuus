@@ -240,14 +240,18 @@ def laske_vuodenaika(trendi_df):
 
     OPERAATTORIT = ["Nobina Finland", "Koiviston Auto", "Pohjolan Liikenne", "Tammelundin Liikenne"]
 
-    def kaudet_vuodelle(vuosi):
-        """Palauttaa kausimääritelmät annetulle vuodelle."""
-        return [
-            ("Talvi",  f"{vuosi}-01-01", f"{vuosi}-02-28"),
-            ("Kevät",  f"{vuosi}-03-01", f"{vuosi}-06-14"),
-            ("Kesä",   f"{vuosi}-06-15", f"{vuosi}-08-09"),
-            ("Syksy",  f"{vuosi}-08-10", f"{vuosi}-11-30"),
-        ]
+def kaudet_vuodelle(vuosi):
+    """Palauttaa kausimääritelmät annetulle vuodelle."""
+    kaudet = [
+        ("Talvi",  f"{vuosi}-01-01", f"{vuosi}-02-28"),
+        ("Kevät",  f"{vuosi}-03-01", f"{vuosi}-06-14"),
+        ("Kesä",   f"{vuosi}-06-15", f"{vuosi}-08-09"),
+        ("Syksy",  f"{vuosi}-08-10", f"{vuosi}-11-30"),
+    ]
+    # Talvi 2026–2027: joulukuu 2026 – helmikuu 2027
+    if vuosi == 2026:
+        kaudet.append(("Talvi 2026–2027", "2026-12-01", "2027-02-28"))
+    return kaudet
 
     def laske_kaudet(data):
         """Laskee kausidata annetulle dataframelle."""
