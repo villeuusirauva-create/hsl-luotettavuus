@@ -272,7 +272,11 @@ def laske_vuodenaika(trendi_df):
                 ]
                 if len(kausi_data_df) == 0:
                     continue
-                avain = f"{kausi_nimi} {vuosi}"
+                # Jos kauden nimessä on jo vuosi (esim. "Talvi 2026–2027"), ei lisätä vuotta uudelleen
+                if str(vuosi) in kausi_nimi:
+                    avain = kausi_nimi
+                else:
+                    avain = f"{kausi_nimi} {vuosi}"
                 kausi_tulos = {
                     "paivat": len(kausi_data_df),
                     "alku": alku_pvm.strftime("%-d.%-m."),
