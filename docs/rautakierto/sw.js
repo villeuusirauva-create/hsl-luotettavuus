@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rautakierto-v3';
+const CACHE_NAME = 'rautakierto-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {

@@ -251,6 +251,7 @@ const MUSCLE_MAP = {
   a5:{front:['biceps'], back:[]},
   a6:{front:['abs'], back:[]},
   a7:{front:['obliques'], back:[]},
+  a8:{front:[], back:['hamstrings']},
   b1:{front:['quads'], back:['glutes']},
   b2:{front:['shoulders'], back:[]},
   b3:{front:[], back:['hamstrings']},
@@ -258,13 +259,15 @@ const MUSCLE_MAP = {
   b5:{front:['shoulders'], back:[]},
   b6:{front:[], back:['triceps']},
   b7:{front:['biceps'], back:['lats']},
+  b8:{front:[], back:['calves']},
   c1:{front:[], back:['calves']},
   c2:{front:['biceps'], back:['lats','midback']},
   c3:{front:[], back:['lowerback']},
   c4:{front:['chest','shoulders'], back:['triceps']},
   c5:{front:['biceps'], back:['lats']},
   c6:{front:['obliques'], back:[]},
-  c7:{front:['hipAdductors'], back:[]}
+  c7:{front:['hipAdductors'], back:[]},
+  c8:{front:['shoulders'], back:[]}
 };
 
 const FRONT_REGIONS = [
@@ -337,35 +340,38 @@ function diagramHTML(exId){
 }
 
 const DEFAULT_DATA = {
-  dataVersion: 2,
+  dataVersion: 3,
   nextProgram: 'A',
   programs: {
     A: [
-      {id:'a1', name:'Jalkaprässi (kelkka, makuuasento)', sets:'3×8-10', kg:141, bonus:false},
+      {id:'a1', name:'Jalkaprässi (kelkka, makuuasento)', sets:'3×8-10', kg:149, bonus:false},
       {id:'a2', name:'Ylätalja, leveä ote', sets:'3×8-10', kg:100, bonus:false},
-      {id:'a3', name:'Rintapunnerruslaite', sets:'3×8-10', kg:100, bonus:false},
-      {id:'a4', name:'Vaakatalja, kapea ote', sets:'3×10-12', kg:75, bonus:false},
-      {id:'a5', name:'Hauiskääntö käsipainoilla', sets:'2×10-12', kg:17.5, bonus:false},
+      {id:'a3', name:'Rintapunnerruslaite', sets:'3×8-10', kg:105, bonus:false},
+      {id:'a4', name:'Vaakatalja, kapea ote', sets:'3×10-12', kg:80, bonus:false},
+      {id:'a5', name:'Hauiskääntö käsipainoilla', sets:'2×10-12', kg:20, bonus:false},
       {id:'a6', name:'Vatsarutistuslaite', sets:'2×12-15', kg:95, bonus:false},
-      {id:'a7', name:'Vatsakiertolaite', sets:'2×12-15', kg:70, bonus:true}
+      {id:'a7', name:'Vatsakiertolaite', sets:'2×12-15', kg:70, bonus:false},
+      {id:'a8', name:'Reiden koukistaja', sets:'2×10-12', kg:55, bonus:true}
     ],
     B: [
-      {id:'b1', name:'Jalkaprässi istuen', sets:'3×8-10', kg:149, bonus:false},
-      {id:'b2', name:'Olkapääpunnerrus laitteessa', sets:'3×8-10', kg:55, bonus:false},
-      {id:'b3', name:'Reiden koukistaja', sets:'3×10-12', kg:50, bonus:false},
+      {id:'b1', name:'Jalkaprässi istuen', sets:'3×8-10', kg:173, bonus:false},
+      {id:'b2', name:'Olkapääpunnerrus laitteessa', sets:'3×8-10', kg:75, bonus:false},
+      {id:'b3', name:'Reiden koukistaja', sets:'3×10-12', kg:55, bonus:false},
       {id:'b4', name:'Reiden ojentaja', sets:'3×10-12', kg:60, bonus:false},
       {id:'b5', name:'Sivunosto käsipainoilla', sets:'2×12-15', kg:10, bonus:false},
-      {id:'b6', name:'Ojentajat-laite', sets:'2×10-12', kg:70, bonus:false},
-      {id:'b7', name:'Ylätalja, kapea vastaote', sets:'2×10-12', kg:70, bonus:true}
+      {id:'b6', name:'Ojentajat-laite', sets:'2×10-12', kg:75, bonus:false},
+      {id:'b7', name:'Ylätalja, kapea vastaote', sets:'2×10-12', kg:70, bonus:false},
+      {id:'b8', name:'Pohkeen kohotus laitteessa', sets:'2×12-15', kg:75, bonus:true}
     ],
     C: [
-      {id:'c1', name:'Pohkeen kohotus laitteessa', sets:'3×12-15', kg:null, bonus:false},
-      {id:'c2', name:'Vaakatalja, leveä ote', sets:'3×8-10', kg:null, bonus:false},
-      {id:'c3', name:'Selänojennuslaite', sets:'2×12-15', kg:null, bonus:false},
-      {id:'c4', name:'Rintapunnerrus kaltevalla laitteella', sets:'3×8-10', kg:null, bonus:false},
-      {id:'c5', name:'Käsipainoveto yhdellä kädellä', sets:'2×10-12', kg:null, bonus:false},
-      {id:'c6', name:'Vatsakierto laitteessa', sets:'2×12-15', kg:null, bonus:false},
-      {id:'c7', name:'Loitontaja/lähentäjä-laite', sets:'2×10-12', kg:null, bonus:true}
+      {id:'c1', name:'Pohkeen kohotus laitteessa', sets:'3×12-15', kg:75, bonus:false},
+      {id:'c2', name:'Vaakatalja, leveä ote', sets:'3×8-10', kg:85, bonus:false},
+      {id:'c3', name:'Selänojennuslaite', sets:'2×12-15', kg:80, bonus:false},
+      {id:'c4', name:'Rintapunnerrus kaltevalla laitteella', sets:'3×8-10', kg:75, bonus:false},
+      {id:'c5', name:'Käsipainoveto yhdellä kädellä', sets:'2×10-12', kg:27.5, bonus:false},
+      {id:'c6', name:'Vatsakierto laitteessa', sets:'2×12-15', kg:70, bonus:false},
+      {id:'c7', name:'Loitontaja/lähentäjä-laite', sets:'2×10-12', kg:null, bonus:false},
+      {id:'c8', name:'Sivunosto käsipainoilla', sets:'2×12-15', kg:10, bonus:true}
     ]
   },
   history: [] // {date: ISO, program: 'A', durationMin: 55, bonus: true}
@@ -402,6 +408,29 @@ function migrateData(){
       if(bonus){ bonus.name = 'Loitontaja/lähentäjä-laite'; bonus.kg = null; }
     }
     data.dataVersion = 2;
+    saveData();
+  }
+  if(data.dataVersion < 3){
+    // Nykyiset bonusliikkeet siirtyvät perusohjelmaan, ja jokaiseen ohjelmaan tulee uusi bonus.
+    // Uusille liikkeille kopioidaan paino samasta liikkeestä toisessa ohjelmassa.
+    const find = (prog, id) => (data.programs[prog] || []).find(x=>x.id===id);
+    ['a7','b7','c7'].forEach(id=>{
+      const prog = id[0].toUpperCase();
+      const ex = find(prog, id);
+      if(ex) ex.bonus = false;
+    });
+    const additions = [
+      {prog:'A', ex:{id:'a8', name:'Reiden koukistaja', sets:'2×10-12', bonus:true}, from:['B','b3']},
+      {prog:'B', ex:{id:'b8', name:'Pohkeen kohotus laitteessa', sets:'2×12-15', bonus:true}, from:['C','c1']},
+      {prog:'C', ex:{id:'c8', name:'Sivunosto käsipainoilla', sets:'2×12-15', bonus:true}, from:['B','b5']}
+    ];
+    additions.forEach(a=>{
+      if(!data.programs[a.prog]) return;
+      if(find(a.prog, a.ex.id)) return;
+      const src = find(a.from[0], a.from[1]);
+      data.programs[a.prog].push({...a.ex, kg: src && src.kg != null ? src.kg : null});
+    });
+    data.dataVersion = 3;
     saveData();
   }
 }
