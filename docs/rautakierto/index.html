@@ -51,6 +51,13 @@
   .ex-row{padding:11px 0;border-bottom:1px solid var(--line);}
   .ex-row:last-child{border-bottom:none;}
   .ex-row.bonus{opacity:0.9;}
+  .ex-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+  .done-btn{display:none;width:34px;height:34px;flex-shrink:0;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:18px;font-weight:700;line-height:1;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+  .workout-active .done-btn{display:flex;}
+  .workout-active .ex-left{cursor:pointer;}
+  .ex-row.done .done-btn{background:var(--accent);border-color:var(--accent);color:#1A1300;}
+  .ex-row.done .ex-name{opacity:0.5;text-decoration:line-through;}
+  .ex-row.done .kg-input{opacity:0.6;}
   .ex-row-main{display:flex;align-items:center;justify-content:space-between;gap:10px;}
   .ex-controls{display:flex;align-items:center;gap:8px;flex-shrink:0;}
   .muscle-btn{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;font-size:15px;line-height:1;padding:7px 9px;cursor:pointer;}
@@ -149,7 +156,7 @@
 
     <div id="timerBox" style="display:none" class="timer">
       <div class="t" id="timerDisplay">00:00</div>
-      <div class="l">Treeni käynnissä</div>
+      <div class="l" id="timerLabel">Treeni käynnissä</div>
     </div>
 
     <div id="startBtnWrap">
@@ -383,6 +390,8 @@ let selectedProgram = data.nextProgram;
 let workoutStart = null;
 let timerInterval = null;
 let bonusDoneThisSession = false;
+const doneIds = new Set();
+const ACTIVE_KEY = 'rautakierto_active_v1';
 
 function loadData(){
   try{
@@ -458,6 +467,7 @@ function renderPicker(){
   wrap.querySelectorAll('.picker-chip').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       selectedProgram = btn.dataset.p;
+      persistActive();
       renderPicker();
       renderExercises();
       updateStartLabel();
@@ -478,6 +488,8 @@ function renderExercises(){
   if(p === 'Vapaa'){
     card.innerHTML = `<div class="free-note">Ei ennalta määriteltyä ohjelmaa.<br>Treeni merkitään historiaan kestolla, ilman liikelistaa.</div>`;
     document.getElementById('bonusToggleRow').style.display = 'none';
+    card.classList.toggle('workout-active', workoutStart !== null);
+    updateProgress();
     return;
   }
   document.getElementById('bonusToggleRow').style.display = 'flex';
@@ -485,13 +497,16 @@ function renderExercises(){
   card.innerHTML = '';
   list.forEach(ex=>{
     const row = document.createElement('div');
-    row.className = 'ex-row' + (ex.bonus ? ' bonus' : '');
+    row.className = 'ex-row' + (ex.bonus ? ' bonus' : '') + (doneIds.has(ex.id) ? ' done' : '');
     row.innerHTML = `
       <div class="ex-row-main">
-        <div class="ex-name">
-          ${ex.bonus ? '<span class="bonus-tag">Bonus</span>' : ''}
-          ${ex.name}
-          <div class="ex-sets">${ex.sets}</div>
+        <div class="ex-left" data-id="${ex.id}">
+          <button class="done-btn" aria-label="Merkitse tehdyksi">✓</button>
+          <div class="ex-name">
+            ${ex.bonus ? '<span class="bonus-tag">Bonus</span>' : ''}
+            ${ex.name}
+            <div class="ex-sets">${ex.sets}</div>
+          </div>
         </div>
         <div class="ex-controls">
           <button class="muscle-btn" data-target="diagram-${ex.id}" title="Näytä lihasryhmä">💪</button>
@@ -502,6 +517,13 @@ function renderExercises(){
       </div>
       <div class="ex-diagram" id="diagram-${ex.id}">${diagramHTML(ex.id)}</div>`;
     card.appendChild(row);
+  });
+  card.classList.toggle('workout-active', workoutStart !== null);
+  card.querySelectorAll('.ex-left').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(workoutStart === null) return;
+      toggleDone(el.dataset.id, el.closest('.ex-row'));
+    });
   });
   card.querySelectorAll('.muscle-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
@@ -517,6 +539,42 @@ function renderExercises(){
       saveData();
     });
   });
+  updateProgress();
+}
+
+function currentList(){
+  return selectedProgram === 'Vapaa' ? [] : (data.programs[selectedProgram] || []);
+}
+
+function updateProgress(){
+  const label = document.getElementById('timerLabel');
+  const list = currentList();
+  if(list.length === 0){ label.textContent = 'Treeni käynnissä'; return; }
+  const done = list.filter(e=>doneIds.has(e.id)).length;
+  label.textContent = `Treeni käynnissä · ${done}/${list.length} tehty`;
+}
+
+function persistActive(){
+  try{
+    if(workoutStart === null){ localStorage.removeItem(ACTIVE_KEY); return; }
+    localStorage.setItem(ACTIVE_KEY, JSON.stringify({
+      start: workoutStart, program: selectedProgram,
+      bonus: bonusDoneThisSession, done: [...doneIds]
+    }));
+  }catch(e){}
+}
+
+function toggleDone(id, rowEl){
+  const nowDone = !doneIds.has(id);
+  if(nowDone) doneIds.add(id); else doneIds.delete(id);
+  rowEl.classList.toggle('done', nowDone);
+  const ex = currentList().find(x=>x.id===id);
+  if(ex && ex.bonus){
+    bonusDoneThisSession = nowDone;
+    document.getElementById('bonusToggle').classList.toggle('on', nowDone);
+  }
+  updateProgress();
+  persistActive();
 }
 
 function formatTime(sec){
@@ -525,46 +583,83 @@ function formatTime(sec){
   return `${m}:${s}`;
 }
 
-document.getElementById('startBtn').addEventListener('click', ()=>{
-  workoutStart = Date.now();
-  bonusDoneThisSession = false;
-  document.getElementById('bonusToggle').classList.remove('on');
+function showWorkoutUI(){
+  document.getElementById('bonusToggle').classList.toggle('on', bonusDoneThisSession);
   document.getElementById('startBtnWrap').style.display = 'none';
   document.getElementById('finishBtnWrap').style.display = 'block';
   document.getElementById('timerBox').style.display = 'block';
-  timerInterval = setInterval(()=>{
+  const tick = ()=>{
     const sec = Math.floor((Date.now()-workoutStart)/1000);
     document.getElementById('timerDisplay').textContent = formatTime(sec);
-  }, 1000);
+  };
+  tick();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(tick, 1000);
+  document.getElementById('exerciseCard').classList.add('workout-active');
+  updateProgress();
+}
+
+function endWorkoutState(){
+  clearInterval(timerInterval);
+  workoutStart = null;
+  bonusDoneThisSession = false;
+  doneIds.clear();
+  persistActive();
+  document.getElementById('startBtnWrap').style.display='block';
+  document.getElementById('finishBtnWrap').style.display='none';
+  document.getElementById('timerBox').style.display='none';
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  workoutStart = Date.now();
+  bonusDoneThisSession = false;
+  doneIds.clear();
+  persistActive();
+  showWorkoutUI();
+  renderExercises();
 });
+
+// Palauta keskeneräinen treeni, jos sivu latautuu uudelleen kesken treenin
+(function restoreActive(){
+  try{
+    const raw = localStorage.getItem(ACTIVE_KEY);
+    if(!raw) return;
+    const a = JSON.parse(raw);
+    const validProgram = a.program === 'Vapaa' || (data.programs && data.programs[a.program]);
+    if(!a.start || !validProgram || Date.now() - a.start > 12*3600*1000){
+      localStorage.removeItem(ACTIVE_KEY);
+      return;
+    }
+    workoutStart = a.start;
+    selectedProgram = a.program;
+    bonusDoneThisSession = !!a.bonus;
+    (a.done || []).forEach(id=>doneIds.add(id));
+  }catch(e){}
+})();
 
 document.getElementById('bonusToggle').addEventListener('click', function(){
   bonusDoneThisSession = !bonusDoneThisSession;
   this.classList.toggle('on', bonusDoneThisSession);
+  persistActive();
 });
 
 document.getElementById('cancelBtn').addEventListener('click', ()=>{
   if(!confirm('Peruutetaanko treeni? Mitään ei tallenneta.')) return;
-  clearInterval(timerInterval);
-  workoutStart = null;
-  document.getElementById('startBtnWrap').style.display='block';
-  document.getElementById('finishBtnWrap').style.display='none';
-  document.getElementById('timerBox').style.display='none';
+  endWorkoutState();
+  renderExercises();
 });
 
 document.getElementById('finishBtn').addEventListener('click', ()=>{
-  clearInterval(timerInterval);
+  const bonusDone = bonusDoneThisSession;
   const durationMin = Math.max(1, Math.round((Date.now()-workoutStart)/60000));
   const p = selectedProgram;
-  data.history.unshift({date: new Date().toISOString(), program: p, durationMin, bonus: p==='Vapaa' ? false : bonusDoneThisSession});
+  data.history.unshift({date: new Date().toISOString(), program: p, durationMin, bonus: p==='Vapaa' ? false : bonusDone});
   if(p !== 'Vapaa'){
     const idx = ORDER.indexOf(p);
     data.nextProgram = ORDER[(idx+1)%3];
   }
   saveData();
-  document.getElementById('startBtnWrap').style.display='block';
-  document.getElementById('finishBtnWrap').style.display='none';
-  document.getElementById('timerBox').style.display='none';
+  endWorkoutState();
   selectedProgram = data.nextProgram;
   renderDial();
   renderPicker();
@@ -764,6 +859,7 @@ renderExercises();
 updateStartLabel();
 renderStats();
 checkBackupReminder();
+if(workoutStart !== null) showWorkoutUI();
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
