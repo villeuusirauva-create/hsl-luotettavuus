@@ -751,7 +751,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 2,
-      "optiovuosia_jaljella": 2,
+      "optiovuosia_jaljella": 0,
       "alue": "Vantaa",
       "alueet": [
         "Vantaa"
