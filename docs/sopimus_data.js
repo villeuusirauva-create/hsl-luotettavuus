@@ -10,7 +10,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 1,
+      "optiovuosia_jaljella": 0,
       "alue": "Helsinki, Espoo, Vantaa",
       "alueet": [
         "Helsinki",
@@ -59,7 +59,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 1,
+      "optiovuosia_jaljella": 0,
       "alue": "Helsinki, Espoo, Vantaa",
       "alueet": [
         "Helsinki",
@@ -90,7 +90,7 @@ const SOPIMUKSET = {
         "Helsinki",
         "Espoo"
       ],
-      "linjat": "200.51",
+      "linjat": "200,510",
       "arvo_eur": 10064705,
       "indeksi": "diesel",
       "busseja": 38,
@@ -206,7 +206,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 2,
+      "optiovuosia_jaljella": 0,
       "alue": "Helsinki, Vantaa, Kerava, Sipoo",
       "alueet": [
         "Helsinki",
@@ -232,7 +232,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 3,
+      "optiovuosia_jaljella": 0,
       "alue": "Helsinki, Vantaa",
       "alueet": [
         "Helsinki",
@@ -256,7 +256,7 @@ const SOPIMUKSET = {
       "loppu": "8/2027",
       "loppu_vuosi": 2027,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 2,
+      "optiovuosia_jaljella": 0,
       "alue": "Helsinki",
       "alueet": [
         "Helsinki"
@@ -303,7 +303,7 @@ const SOPIMUKSET = {
       "loppu": "8/2030",
       "loppu_vuosi": 2030,
       "optiovuosia": 3,
-      "optiovuosia_jaljella": 0,
+      "optiovuosia_jaljella": 0.5,
       "alue": "Helsinki",
       "alueet": [
         "Helsinki"
@@ -598,7 +598,7 @@ const SOPIMUKSET = {
       "busseja": 15,
       "diesel": 0,
       "sahko": 15,
-      "mkm": 1.0,
+      "mkm": 1,
       "runkolinja": "kyllä"
     },
     {
@@ -686,7 +686,7 @@ const SOPIMUKSET = {
         "Espoo",
         "Vantaa"
       ],
-      "linjat": "520.53",
+      "linjat": "520,530",
       "arvo_eur": 10004325,
       "indeksi": "sähkö",
       "busseja": 26,
@@ -929,7 +929,7 @@ const SOPIMUKSET = {
       "busseja": 17,
       "diesel": 1,
       "sahko": 17,
-      "mkm": 2.0,
+      "mkm": 2,
       "runkolinja": "ei"
     },
     {
@@ -976,7 +976,7 @@ const SOPIMUKSET = {
       "busseja": 10,
       "diesel": 1,
       "sahko": 9,
-      "mkm": 1.0,
+      "mkm": 1,
       "runkolinja": "ei"
     },
     {
@@ -1235,7 +1235,7 @@ const SOPIMUKSET = {
       "busseja": 15,
       "diesel": 0,
       "sahko": 15,
-      "mkm": 1.0,
+      "mkm": 1,
       "runkolinja": "ei"
     },
     {
@@ -1327,7 +1327,7 @@ const SOPIMUKSET = {
         "Helsinki",
         "Vantaa"
       ],
-      "linjat": "300.4",
+      "linjat": "300,400",
       "arvo_eur": 8680116,
       "indeksi": "sähkö",
       "busseja": 28,
@@ -1358,7 +1358,7 @@ const SOPIMUKSET = {
       "busseja": 26,
       "diesel": 0,
       "sahko": 26,
-      "mkm": 2.0,
+      "mkm": 2,
       "runkolinja": "ei"
     },
     {
