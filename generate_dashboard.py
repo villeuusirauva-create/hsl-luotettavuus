@@ -309,10 +309,11 @@ def laske_vuodenaika(trendi_df):
 
 def laske_saavaikutus(trendi_df):
     """Laskee säävaikutusanalyysin (Kaisaniemi 1.1.–14.3.2026)."""
-    if trendi_df.empty:
-        return {}
+    SAA = _saa_talvi_2026()
+    return _laske_saavaikutus(trendi_df, SAA, ("Normaali","Erittäin kylmä"))
 
-    SAA = {
+def _saa_talvi_2026():
+    return {
         "2026-01-01":{"keski":-8.0,"min":-13.4,"sade":0.8},
         "2026-01-02":{"keski":-3.9,"min":-5.8,"sade":3.2},
         "2026-01-03":{"keski":-7.1,"min":-8.7,"sade":0.0},
@@ -388,6 +389,11 @@ def laske_saavaikutus(trendi_df):
         "2026-03-14":{"keski":6.6,"min":4.0,"sade":0.0},
     }
 
+def _laske_saavaikutus(trendi_df, SAA, oper_luokat):
+    """Laskee sääluokittaiset luotettavuudet annetulla säädatalla (dict päivä -> keski/min/sade)."""
+    if trendi_df.empty:
+        return {}
+
     OPERAATTORIT = ["Nobina Finland","Koiviston Auto","Pohjolan Liikenne","Tammelundin Liikenne"]
     LUOKAT = ["Normaali","Lumisade","Kylmä","Erittäin kylmä"]
 
@@ -436,7 +442,7 @@ def laske_saavaikutus(trendi_df):
     oper = {}
     for op in OPERAATTORIT:
         oper[op] = {}
-        for luokka in ["Normaali","Erittäin kylmä"]:
+        for luokka in oper_luokat:
             ryh = [d[op] for d in paiva_data
                    if d["luokka"] == luokka and op in d and d[op] is not None]
             if ryh:
@@ -466,6 +472,31 @@ def laske_saavaikutus(trendi_df):
         "scatter": scatter,
         "paivia": len(paiva_data),
     }
+
+def laske_saavaikutus_2026_27(trendi_df, polku="saadata/kaisaniemi_talvi_2026_2027.csv"):
+    """Säävaikutusanalyysi talvelle 2026–2027 (Kaisaniemi). Säädata CSV:stä:
+    paiva, keski (°C), min (°C), sade (mm), lumensyvyys (cm). Luokitus sama kuin talvella 2026."""
+    import os
+    if not os.path.exists(polku):
+        return {}
+    saa_df = pd.read_csv(polku)
+    SAA = {r["paiva"]: {"keski": float(r["keski"]), "min": float(r["min"]), "sade": float(r["sade"])}
+           for _, r in saa_df.iterrows()}
+    tulos = _laske_saavaikutus(trendi_df, SAA, ("Normaali","Lumisade"))
+    if not tulos:
+        return {}
+    # Lisätieto: päivät, joina maassa oli lunta (lumensyvyys >= 1 cm)
+    lumi = {r["paiva"] for _, r in saa_df.iterrows() if r["lumensyvyys"] >= 1}
+    pvt = trendi_df.copy()
+    pvt["p"] = pvt["paiva"].dt.strftime("%Y-%m-%d")
+    pvt = pvt.drop_duplicates("p", keep="last")
+    pvt = pvt[pvt["p"].isin(SAA.keys())]
+    ryhmat = {"lumipeite": pvt[pvt["p"].isin(lumi)], "ei_lumipeitetta": pvt[~pvt["p"].isin(lumi)]}
+    tulos["lumipeite"] = {k: {"n": int(len(v)), "ka": round(float(v["luotettavuus"].mean()), 2)}
+                          for k, v in ryhmat.items() if len(v)}
+    tulos["alku"] = min(SAA.keys())
+    tulos["loppu"] = max(SAA.keys())
+    return tulos
 
 def laske_linjat_kooste(tuloskansio="tulokset"):
     """Laskee linjakohtaisen luotettavuuden eri ajanjaksoille linjat_*.csv-tiedostoista."""
@@ -1269,6 +1300,7 @@ def main():
     vuodenaika = laske_vuodenaika(trendi)
     print(f"  ✓ Vuodenaikaluotettavuus laskettu")
     saavaikutus = laske_saavaikutus(trendi)
+    saavaikutus_2026_27 = laske_saavaikutus_2026_27(trendi)
     print(f"  ✓ Säävaikutusanalyysi laskettu")
     linjat_kooste = laske_linjat_kooste()
     print(f"  ✓ Linjakohtainen luotettavuus laskettu")
@@ -1301,6 +1333,7 @@ def main():
         "kellonaika": kellonajat_per_filtteri,
         "vuodenaika": vuodenaika,
         "saavaikutus": saavaikutus,
+        "saavaikutus_2026_27": saavaikutus_2026_27,
     }
     analyysit_polku = os.path.join(DOCS_KANSIO, "analyysit_data.js")
     with open(analyysit_polku, "w", encoding="utf-8") as f:

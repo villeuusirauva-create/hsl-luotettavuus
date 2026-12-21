@@ -106,6 +106,31 @@
 
     <!-- Säävaikutus (ei filtteröintiä) -->
     <div class="osio-otsikko">Säävaikutusanalyysi</div>
+    <div class="kortti" id="saa2-kortti" style="display:none;">
+        <div class="kortti-otsikko">Säävaikutus luotettavuuteen <span id="saa2-kausi-badge">talvi 2026–2027 · välianalyysi</span> <i style="font-size:11px;font-weight:400;" id="saa2-paivia"></i></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div>
+                <div style="font-size:11px;color:#6b8caa;margin-bottom:8px;">Luotettavuus sääluokittain</div>
+                <canvas id="saa2-pylvas-chart" style="max-height:220px;"></canvas>
+            </div>
+            <div>
+                <div style="font-size:11px;color:#6b8caa;margin-bottom:8px;">Operaattorivertailu: normaali vs. lumisade</div>
+                <canvas id="saa2-oper-chart" style="max-height:220px;"></canvas>
+            </div>
+        </div>
+        <div style="font-size:11px;color:#6b8caa;margin-bottom:8px;">Lämpötila vs. luotettavuus (jokainen piste = yksi päivä · operaattori = väri)</div>
+        <canvas id="saa2-scatter-chart" style="max-height:300px;margin-bottom:16px;"></canvas>
+        <div class="info-teksti">
+            <strong>Välianalyysi:</strong> talvikausi on kesken, ja analyysi täydennetään talven päätyttyä.
+            Säädata: Ilmatieteen laitos, Helsinki Kaisaniemi -mittausasema. Luokitus on sama kuin talvella 2026 (ks. alla):
+            Normaali, Lumisade, Kylmä (alin lämpötila ≤ −10 °C) ja Erittäin kylmä (alin lämpötila ≤ −15 °C).
+            Analyysi kattaa jakson <span id="saa2-jakso"></span> (<span id="saa2-paivia2"></span> päivää).
+            Jaksolla ei ole ollut Kylmä- tai Erittäin kylmä -päiviä, joten operaattorivertailussa verrataan Normaali- ja Lumisade-päiviä.
+            Lumisadeluokka perustuu sademäärään ja lämpötilaan eikä erota lunta vesisateesta; täydentävänä tietona
+            <span id="saa2-lumipeite"></span>
+            Lumisadepäiviä on vähän – tulokset ovat suuntaa antavia.
+        </div>
+    </div>
     <div class="kortti">
         <div class="kortti-otsikko">Säävaikutus luotettavuuteen <span id="saa-kausi-badge">talvi 2026</span> <i style="font-size:11px;font-weight:400;" id="saa-paivia"></i></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
@@ -351,13 +376,13 @@ function paivita_kaikki() {
 paivita_kaikki();
 
 // ── Säävaikutusanalyysi ───────────────────────────────────────
-const saavaikutus = D.saavaikutus;
+function piirraSaa(p, saavaikutus, vertailu, scatterMin) {
 if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length > 0) {
     const saaLuokat = ["Normaali","Lumisade","Kylmä","Erittäin kylmä"];
     const saaVarit = { "Normaali":"#0071bc","Lumisade":"#00a650","Kylmä":"#f59e0b","Erittäin kylmä":"#dc2626" };
 
     const pylvasLabels = saaLuokat.filter(l => saavaikutus.pylvas[l]);
-    new Chart(document.getElementById('saa-pylvas-chart'), {
+    new Chart(document.getElementById(p + '-pylvas-chart'), {
         type: 'bar',
         data: {
             labels: pylvasLabels.map(l => `${l}\n(n=${saavaikutus.pylvas[l].n})`),
@@ -373,13 +398,13 @@ if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length 
         }
     });
 
-    new Chart(document.getElementById('saa-oper-chart'), {
+    new Chart(document.getElementById(p + '-oper-chart'), {
         type: 'bar',
         data: {
             labels: operaattorit,
             datasets: [
                 { label: 'Normaali', data: operaattorit.map(op => saavaikutus.oper?.[op]?.['Normaali'] || null), backgroundColor: operaattorit.map(op => (operVarit[op] || '#999') + 'aa'), borderRadius: 4 },
-                { label: 'Erittäin kylmä', data: operaattorit.map(op => saavaikutus.oper?.[op]?.['Erittäin kylmä'] || null), backgroundColor: operaattorit.map(op => operVarit[op] || '#999'), borderRadius: 4 },
+                { label: vertailu, data: operaattorit.map(op => saavaikutus.oper?.[op]?.[vertailu] || null), backgroundColor: operaattorit.map(op => operVarit[op] || '#999'), borderRadius: 4 },
             ]
         },
         options: {
@@ -392,7 +417,7 @@ if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length 
         }
     });
 
-    new Chart(document.getElementById('saa-scatter-chart'), {
+    new Chart(document.getElementById(p + '-scatter-chart'), {
         type: 'scatter',
         data: {
             datasets: Object.keys(operVarit).map(op => ({
@@ -410,10 +435,29 @@ if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length 
             },
             scales: {
                 x: { title: { display: true, text: 'Alin lämpötila (°C)', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + '°' }, grid: { color: 'rgba(0,113,188,0.08)' } },
-                y: { min: 88, max: 100, title: { display: true, text: 'Luotettavuus %', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + ' %' }, grid: { color: 'rgba(0,113,188,0.08)' } }
+                y: { min: scatterMin, max: 100, title: { display: true, text: 'Luotettavuus %', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + ' %' }, grid: { color: 'rgba(0,113,188,0.08)' } }
             }
         }
     });
+}
+}
+
+piirraSaa('saa', D.saavaikutus, 'Erittäin kylmä', 88);
+
+// Talvi 2026–2027 (välianalyysi)
+const S2 = D.saavaikutus_2026_27;
+if (S2 && S2.pylvas && Object.keys(S2.pylvas).length > 0) {
+    const pp = iso => { const [y,m,d] = iso.split('-').map(Number); return `${d}.${m}.${y}`; };
+    document.getElementById('saa2-kortti').style.display = '';
+    document.getElementById('saa2-paivia').textContent = `${pp(S2.alku)}–${pp(S2.loppu)} · ${S2.paivia} päivää`;
+    document.getElementById('saa2-jakso').textContent = `${pp(S2.alku)}–${pp(S2.loppu)}`;
+    document.getElementById('saa2-paivia2').textContent = S2.paivia;
+    const lp = S2.lumipeite || {};
+    if (lp.lumipeite && lp.ei_lumipeitetta) {
+        document.getElementById('saa2-lumipeite').textContent =
+            `päivinä, jolloin maassa oli lunta (${lp.lumipeite.n} pv), luotettavuus oli keskimäärin ${lp.lumipeite.ka.toFixed(2)} % ja muina päivinä (${lp.ei_lumipeitetta.n} pv) ${lp.ei_lumipeitetta.ka.toFixed(2)} %.`;
+    }
+    piirraSaa('saa2', S2, 'Lumisade', 94);
 }
 </script>
 </body>
