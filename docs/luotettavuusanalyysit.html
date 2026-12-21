@@ -376,7 +376,7 @@ function paivita_kaikki() {
 paivita_kaikki();
 
 // ── Säävaikutusanalyysi ───────────────────────────────────────
-function piirraSaa(p, saavaikutus, vertailu, scatterMin) {
+function piirraSaa(p, saavaikutus, vertailu, scatterMin, xMin, xMax) {
 if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length > 0) {
     const saaLuokat = ["Normaali","Lumisade","Kylmä","Erittäin kylmä"];
     const saaVarit = { "Normaali":"#0071bc","Lumisade":"#00a650","Kylmä":"#f59e0b","Erittäin kylmä":"#dc2626" };
@@ -434,7 +434,7 @@ if (saavaikutus && saavaikutus.pylvas && Object.keys(saavaikutus.pylvas).length 
                 tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)} % · ${ctx.parsed.x.toFixed(1)}°C · ${ctx.raw.paiva?.split('-').reverse().join('.')}` } }
             },
             scales: {
-                x: { title: { display: true, text: 'Alin lämpötila (°C)', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + '°' }, grid: { color: 'rgba(0,113,188,0.08)' } },
+                x: { min: xMin, max: xMax, title: { display: true, text: 'Alin lämpötila (°C)', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + '°' }, grid: { color: 'rgba(0,113,188,0.08)' } },
                 y: { min: scatterMin, max: 100, title: { display: true, text: 'Luotettavuus %', color: '#6b8caa', font: { size: 10 } }, ticks: { color: '#6b8caa', font: { size: 10 }, callback: v => v + ' %' }, grid: { color: 'rgba(0,113,188,0.08)' } }
             }
         }
@@ -457,7 +457,8 @@ if (S2 && S2.pylvas && Object.keys(S2.pylvas).length > 0) {
         document.getElementById('saa2-lumipeite').textContent =
             `päivinä, jolloin maassa oli lunta (${lp.lumipeite.n} pv), luotettavuus oli keskimäärin ${lp.lumipeite.ka.toFixed(2)} % ja muina päivinä (${lp.ei_lumipeitetta.n} pv) ${lp.ei_lumipeitetta.ka.toFixed(2)} %.`;
     }
-    piirraSaa('saa2', S2, 'Lumisade', 94);
+    // Sama asteikko kuin talven 2026 kuvaajassa (x: -25…5 °C, y: 88–100 %)
+    piirraSaa('saa2', S2, 'Lumisade', 88, -25, 5);
 }
 </script>
 </body>
