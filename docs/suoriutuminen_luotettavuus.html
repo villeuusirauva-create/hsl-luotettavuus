@@ -56,6 +56,39 @@
         .hajonta-arvo { width: 60px; text-align: right; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 600; }
         .info-teksti { background: var(--hsl-light); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
         .info-teksti strong { color: var(--text); }
+        /* ── Sopimuskohtainen luotettavuus ── */
+        .sopl-ohjaimet { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 20px; margin-bottom: 16px; }
+        .sopl-ryhma-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 6px; }
+        .sopl-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+        .sopl-seg button, .sopl-chip, .sopl-btn { font-family: inherit; font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+        .sopl-seg button:hover, .sopl-chip:hover, .sopl-btn:hover { background: var(--hsl-light); }
+        .sopl-seg button.on, .sopl-chip.on { background: var(--hsl-blue); border-color: var(--hsl-blue); color: #fff; }
+        .sopl-chip { display: inline-flex; align-items: center; gap: 6px; }
+        .sopl-chip .hero-dot { width: 8px; height: 8px; }
+        .sopl-chip.on .hero-dot { box-shadow: 0 0 0 1.5px #fff; }
+        .sopl-ohjaimet select, .sopl-ohjaimet input[type=text] { font-family: inherit; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text); }
+        .sopl-ohjaimet input[type=text] { width: 100%; max-width: 220px; }
+        .sopl-rivi { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
+        .sopl-yhteenveto { display: flex; flex-wrap: wrap; gap: 24px; font-size: 12px; color: var(--muted); margin: 4px 0 12px; padding: 10px 14px; background: var(--hsl-light); border-radius: 8px; }
+        .sopl-yhteenveto b { color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; }
+        .sopl-taulu-wrap { overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: 8px; }
+        table.sopl { border-collapse: separate; border-spacing: 0; font-size: 12px; min-width: 100%; }
+        table.sopl th, table.sopl td { padding: 4px 6px; border-bottom: 1px solid #e6eef6; border-right: 1px solid #eef3f8; text-align: center; white-space: nowrap; font-family: 'DM Mono', monospace; }
+        table.sopl thead th { position: sticky; top: 0; background: var(--hsl-dark); color: #fff; font-family: 'Figtree', sans-serif; font-weight: 600; z-index: 2; cursor: default; }
+        table.sopl th.nimi, table.sopl td.nimi { position: sticky; left: 0; z-index: 1; text-align: left; background: #fff; min-width: 190px; max-width: 230px; font-family: 'Figtree', sans-serif; border-right: 2px solid var(--border); cursor: pointer; }
+        table.sopl thead th.nimi { z-index: 3; background: var(--hsl-dark); }
+        table.sopl td.nimi small { display: block; color: var(--muted); font-size: 11px; }
+        table.sopl tr.valittu td.nimi { background: #dff0fc; box-shadow: inset 4px 0 0 var(--hsl-blue); }
+        table.sopl td.jakso { font-weight: 600; background: #f7fafd; border-right: 2px solid var(--border); }
+        table.sopl thead th.jakso { background: var(--hsl-blue); }
+        table.sopl td.tyhja { color: #b6c6d6; }
+        table.sopl td small { display: block; font-size: 10px; opacity: 0.7; }
+        table.sopl tfoot td { position: sticky; bottom: 0; background: #eef5fb; font-weight: 700; border-top: 2px solid var(--border); }
+        table.sopl tfoot td.nimi { z-index: 2; background: #eef5fb; cursor: default; }
+        .sopl-varoitus { color: #fbbf24; margin-left: 3px; cursor: help; }
+        .sopl-kuvaaja { margin-top: 20px; }
+        .sopl-kuvaaja canvas { max-height: 340px; }
+        .sopl-tyhja { padding: 28px; text-align: center; color: var(--muted); font-size: 13px; }
     </style>
 </head>
 <body>
@@ -114,6 +147,81 @@
         <strong>Katkoviiva</strong> = yhdistetty luku, jossa mukana myös FM-osuus (force majeure sekä
         muut operaattorista riippumattomat syyt). Mitä pienempi ero viivojen välillä, sen pienempi
         FM-osuus kyseisellä operaattorilla.
+    </div>
+    <div class="osio-otsikko">Sopimuskohtainen luotettavuus</div>
+    <div class="kortti" id="sopl-kortti" style="display:none; margin-bottom:24px;">
+        <div class="kortti-otsikko">Luotettavuus sopimuksittain</div>
+        <div class="kortti-alateksti" id="sopl-alateksti"></div>
+        <div class="sopl-ohjaimet">
+            <div>
+                <div class="sopl-ryhma-label">Aikaväli</div>
+                <div class="sopl-rivi">
+                    <select id="sopl-alku"></select> – <select id="sopl-loppu"></select>
+                </div>
+                <div class="sopl-seg" id="sopl-pikavalinnat" style="margin-top:6px;"></div>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Tarkkuus</div>
+                <div class="sopl-seg" id="sopl-tarkkuus">
+                    <button data-v="kk">Kuukausi</button><button data-v="vuosi">Vuosi</button><button data-v="jakso">Koko jakso</button>
+                </div>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Fokus</div>
+                <div class="sopl-seg" id="sopl-fokus">
+                    <button data-v="sankt">Sanktioitavat</button><button data-v="yht">Yhteensä (sis. FM)</button><button data-v="molemmat">Molemmat</button>
+                </div>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Mittari</div>
+                <div class="sopl-seg" id="sopl-mittari">
+                    <button data-v="luot">Luotettavuus %</button><button data-v="ajam">Ajamattomuus %</button>
+                </div>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Operaattori</div>
+                <div class="sopl-seg" id="sopl-oper"></div>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Lajittelu</div>
+                <select id="sopl-lajittelu">
+                    <option value="nro">Sopimusnumero</option>
+                    <option value="oper">Operaattori</option>
+                    <option value="heikoin">Heikoin ensin (jakso)</option>
+                    <option value="suorite">Suurin suorite ensin</option>
+                </select>
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Haku</div>
+                <input type="text" id="sopl-haku" placeholder="esim. K193 tai Nobina">
+            </div>
+            <div>
+                <div class="sopl-ryhma-label">Toiminnot</div>
+                <div class="sopl-seg">
+                    <button class="sopl-btn" id="sopl-tyhjenna">Tyhjennä valinnat</button>
+                    <button class="sopl-btn" id="sopl-csv">Lataa CSV</button>
+                </div>
+            </div>
+        </div>
+        <div class="sopl-yhteenveto" id="sopl-yhteenveto"></div>
+        <div class="sopl-taulu-wrap"><table class="sopl" id="sopl-taulu"></table></div>
+        <div class="kortti-alateksti" style="margin-top:8px;" id="sopl-taulu-ohje"></div>
+        <div class="sopl-kuvaaja">
+            <div class="kortti-otsikko" id="sopl-kuvaaja-otsikko"></div>
+            <div class="kortti-alateksti" id="sopl-kuvaaja-ohje"></div>
+            <canvas id="sopl-chart"></canvas>
+        </div>
+        <div class="info-teksti">
+            <strong>Sopimuskohtainen luotettavuus:</strong> laskettu HSL:n seurantajärjestelmän (JORE) ajamattomien lähtöjen tilastoista
+            kilometripainotettuna: <strong>luotettavuus = 100 % − ajamattomien km / suorite km</strong>. <strong>Sanktioitavat</strong> = operaattorin omista syistä
+            sanktioitu osuus; <strong>Yhteensä</strong> sisältää lisäksi FM-osuuden (force majeure ym. operaattorista riippumattomat syyt).
+            Vuosi- ja koko jakso -luvut lasketaan summaamalla kilometrit, eivät kuukausiprosenttien keskiarvona. Mukana ovat vain pitkät sopimukset
+            (ei väliaikaisia B/J/M/R-kohteita), ja kuukausi näkyy vain jos sopimuksella on ollut suoritetta. Sopimustunnuksena on sopimuksen uusin tunnus;
+            sopimuksen vaihtaessa operaattoria kuukausirivin operaattori on kyseisen kuukauden operaattori.
+            ⚠ = lähdedata kyseiseltä ajalta on puutteellista tai poikkeavaa (vie osoitin merkin päälle).
+            * = vuosi sisältää vain osan kuukausista.
+            <div id="sopl-huomautukset" style="margin-top:6px;"></div>
+        </div>
     </div>
 </main>
 <script>
@@ -302,6 +410,311 @@ hajontaData.forEach(({op, arvo}) => {
             <div class="hajonta-arvo" style="color:${arvoVari(arvo)}">${arvo.toFixed(2)} %</div>
         </div>`;
 });
+
+// ══ SOPIMUSKOHTAINEN LUOTETTAVUUS ═══════════════════════════════
+(function () {
+    const SL = SUORIUTUMINEN.sopimusluotettavuus;
+    if (!SL) return;                       // vanha data ilman sopimusluotettavuutta → osio piiloon
+    document.getElementById('sopl-kortti').style.display = '';
+
+    const KK = SL.kuukaudet;               // ['2020-01', ...]
+    const OPER = SL.operaattorit;
+    const PAA = SL.paaoperaattorit;        // pääoperaattoreiden määrä (ensimmäiset OPER-listassa)
+    const SOP = SL.sopimukset;
+    const R = SL.rivit;
+    const HUOM = SL.huomautukset || {};
+    const N = R.kk.length;
+    const MUUT = 'Muut';
+    const MUUT_VARI = '#94a3b8';
+    const SARJAVARIT = ['#0071bc', '#e11d48', '#16a34a', '#d97706', '#7c3aed', '#0891b2', '#be185d', '#65a30d'];
+    const KK_NIMET = ['tammi','helmi','maalis','huhti','touko','kesä','heinä','elo','syys','loka','marras','joulu'];
+
+    const kkVuosi = i => parseInt(KK[i].slice(0, 4), 10);
+    const kkNro = i => parseInt(KK[i].slice(5, 7), 10);
+    const kkLabel = i => `${kkNro(i)}/${String(kkVuosi(i)).slice(2)}`;
+    const kkPitka = i => `${KK_NIMET[kkNro(i) - 1]}kuu ${kkVuosi(i)}`;
+    const opRyhma = oi => oi < PAA ? OPER[oi] : MUUT;
+    const opVari = nimi => nimi === MUUT ? MUUT_VARI : (VARIT[nimi] || MUUT_VARI);
+
+    // ── Tila ─────────────────────────────────────────────────
+    const S = {
+        a: Math.max(0, KK.length - 12), b: KK.length - 1,
+        tark: 'kk', fokus: 'molemmat', mittari: 'luot',
+        oper: new Set([...OPER.slice(0, PAA), MUUT]),
+        lajittelu: 'nro', haku: '', valitut: new Set(),
+    };
+    let chart = null;
+
+    // ── Apufunktiot ──────────────────────────────────────────
+    function luot(su, sa, fm, laji) {                     // laji: 'sankt' | 'yht'
+        if (!(su > 0)) return null;
+        const ajamatta = laji === 'yht' ? sa + fm : sa;
+        return 100 * (1 - ajamatta / su);
+    }
+    function nayta(v) {                                   // luku mittarin mukaan
+        if (v === null) return null;
+        return S.mittari === 'ajam' ? 100 - v : v;
+    }
+    const fmt = v => v === null ? '–' : v.toFixed(2);
+    function heat(luotettavuus) {                         // väri ajamattomuuden mukaan
+        if (luotettavuus === null) return '';
+        const a = 100 - luotettavuus;
+        const stops = [[0, [226,246,234]], [0.3, [243,249,226]], [0.6, [255,244,210]], [1, [255,226,190]], [2, [251,196,184]], [5, [240,150,150]]];
+        if (a <= 0) return `background:rgb(${stops[0][1].join(',')})`;
+        for (let i = 1; i < stops.length; i++) {
+            if (a <= stops[i][0]) {
+                const t = (a - stops[i-1][0]) / (stops[i][0] - stops[i-1][0]);
+                const c = stops[i-1][1].map((x, k) => Math.round(x + (stops[i][1][k] - x) * t));
+                return `background:rgb(${c.join(',')})`;
+            }
+        }
+        return `background:rgb(${stops[stops.length-1][1].join(',')})`;
+    }
+    const periodiAvain = i => S.tark === 'kk' ? i : (S.tark === 'vuosi' ? kkVuosi(i) : 0);
+
+    function sopimusVastaa(si) {
+        const q = S.haku.trim().toLowerCase();
+        if (!q) return true;
+        return SOP[si].id.toLowerCase().includes(q) || OPER[SOP[si].op].toLowerCase().includes(q) || ('k' + SOP[si].nro).includes(q);
+    }
+    // Suodatetut rivi-indeksit
+    function suodata() {
+        const out = [];
+        for (let r = 0; r < N; r++) {
+            const k = R.kk[r];
+            if (k < S.a || k > S.b) continue;
+            if (!S.oper.has(opRyhma(R.o[r]))) continue;
+            if (!sopimusVastaa(R.s[r])) continue;
+            out.push(r);
+        }
+        return out;
+    }
+    // Summaa km: ryhmäfunktio(r) -> avain; palauttaa Map(avain -> {per: Map(periodi -> {su,sa,fm}), yht:{su,sa,fm}})
+    function koosta(rivit, ryhmaFn) {
+        const m = new Map();
+        for (const r of rivit) {
+            const g = ryhmaFn(r);
+            if (!m.has(g)) m.set(g, { per: new Map(), yht: { su: 0, sa: 0, fm: 0 } });
+            const e = m.get(g);
+            const pk = periodiAvain(R.kk[r]);
+            if (!e.per.has(pk)) e.per.set(pk, { su: 0, sa: 0, fm: 0 });
+            const p = e.per.get(pk);
+            p.su += R.su[r]; p.sa += R.sa[r]; p.fm += R.fm[r];
+            e.yht.su += R.su[r]; e.yht.sa += R.sa[r]; e.yht.fm += R.fm[r];
+        }
+        return m;
+    }
+    // Periodien (sarakkeiden) lista valitulle aikavälille
+    function sarakkeet() {
+        if (S.tark === 'jakso') return [{ avain: 0, label: 'Jakso', pitka: `${kkPitka(S.a)} – ${kkPitka(S.b)}`, kk: range(S.a, S.b) }];
+        if (S.tark === 'kk') return range(S.a, S.b).map(i => ({ avain: i, label: kkLabel(i), pitka: kkPitka(i), kk: [i] }));
+        const v = new Map();
+        for (let i = S.a; i <= S.b; i++) {
+            const y = kkVuosi(i);
+            if (!v.has(y)) v.set(y, []);
+            v.get(y).push(i);
+        }
+        return [...v.entries()].map(([y, kks]) => ({ avain: y, label: String(y) + (kks.length < 12 ? '*' : ''),
+            pitka: kks.length < 12 ? `${y}: ${kks.length} kk (${kkLabel(kks[0])}–${kkLabel(kks[kks.length-1])})` : String(y), kk: kks }));
+    }
+    function range(a, b) { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; }
+    function varoitus(kks) {
+        const l = kks.filter(i => HUOM[KK[i]]);
+        if (!l.length) return '';
+        return `<span class="sopl-varoitus" title="${l.map(i => kkLabel(i) + ': ' + HUOM[KK[i]]).join('\n')}">⚠</span>`;
+    }
+
+    // Solun sisältö fokuksen mukaan
+    function solu(e, tooltipPrefix) {
+        if (!e || !(e.su > 0)) return '<td class="tyhja">–</td>';
+        const s = luot(e.su, e.sa, e.fm, 'sankt'), y = luot(e.su, e.sa, e.fm, 'yht');
+        const tip = `${tooltipPrefix}suorite ${Math.round(e.su).toLocaleString('fi-FI')} km · sanktioitavat ${Math.round(e.sa).toLocaleString('fi-FI')} km · FM ${Math.round(e.fm).toLocaleString('fi-FI')} km`;
+        let sisalto, vari;
+        if (S.fokus === 'sankt') { sisalto = fmt(nayta(s)); vari = heat(s); }
+        else if (S.fokus === 'yht') { sisalto = fmt(nayta(y)); vari = heat(y); }
+        else { sisalto = `${fmt(nayta(s))}<small>${fmt(nayta(y))}</small>`; vari = heat(y); }
+        return `<td style="${vari}" title="${tip}">${sisalto}</td>`;
+    }
+
+    // ── Piirto ───────────────────────────────────────────────
+    function piirra() {
+        const rivit = suodata();
+        const sar = sarakkeet();
+        const per = koosta(rivit, r => R.s[r]);
+        const kokoYht = { su: 0, sa: 0, fm: 0 };
+        rivit.forEach(r => { kokoYht.su += R.su[r]; kokoYht.sa += R.sa[r]; kokoYht.fm += R.fm[r]; });
+
+        // Yhteenveto
+        const yh = document.getElementById('sopl-yhteenveto');
+        const m = () => S.mittari === 'ajam' ? 'ajamattomuus' : 'luotettavuus';
+        if (kokoYht.su > 0) {
+            yh.innerHTML = `<span>Sopimuksia: <b>${per.size}</b></span>
+                <span>Suorite: <b>${(kokoYht.su / 1e6).toFixed(2)} milj. km</b></span>
+                <span>Sanktioitavat – ${m()}: <b>${fmt(nayta(luot(kokoYht.su, kokoYht.sa, kokoYht.fm, 'sankt')))} %</b></span>
+                <span>Yhteensä (sis. FM) – ${m()}: <b>${fmt(nayta(luot(kokoYht.su, kokoYht.sa, kokoYht.fm, 'yht')))} %</b></span>`;
+        } else yh.innerHTML = '<span>Ei dataa valituilla rajauksilla.</span>';
+
+        document.getElementById('sopl-alateksti').textContent =
+            `${kkPitka(S.a)} – ${kkPitka(S.b)} · ${S.mittari === 'ajam' ? 'ajamattomuus-%' : 'luotettavuus-%'} · tiedot ${kkPitka(KK.length - 1)} asti`;
+
+        // Sopimusten järjestys
+        let idxs = [...per.keys()];
+        const heikkous = i => { const e = per.get(i).yht; const l = luot(e.su, e.sa, e.fm, S.fokus === 'sankt' ? 'sankt' : 'yht'); return l === null ? 101 : l; };
+        if (S.lajittelu === 'nro') idxs.sort((x, y) => SOP[x].nro - SOP[y].nro);
+        else if (S.lajittelu === 'oper') idxs.sort((x, y) => OPER[SOP[x].op].localeCompare(OPER[SOP[y].op], 'fi') || SOP[x].nro - SOP[y].nro);
+        else if (S.lajittelu === 'heikoin') idxs.sort((x, y) => heikkous(x) - heikkous(y));
+        else idxs.sort((x, y) => per.get(y).yht.su - per.get(x).yht.su);
+
+        // Taulukko
+        const t = document.getElementById('sopl-taulu');
+        if (!idxs.length) { t.innerHTML = '<tbody><tr><td class="sopl-tyhja">Ei sopimuksia valituilla rajauksilla.</td></tr></tbody>'; }
+        else {
+            let h = '<thead><tr><th class="nimi">Sopimus</th><th class="jakso">Jakso yht.</th>';
+            sar.forEach(c => { h += `<th title="${c.pitka}">${c.label}${varoitus(c.kk)}</th>`; });
+            h += '</tr></thead><tbody>';
+            idxs.forEach(si => {
+                const e = per.get(si), sp = SOP[si];
+                const opn = OPER[sp.op], v = opVari(opRyhma(sp.op));
+                h += `<tr data-s="${si}" class="${S.valitut.has(si) ? 'valittu' : ''}"><td class="nimi" title="Klikkaa valitaksesi sopimuksen kuvaajaan">
+                    <span class="hero-dot" style="display:inline-block;background:${v};margin-right:6px"></span><strong>${sp.id}</strong><small>${opn}</small></td>`;
+                h += solu(e.yht, 'Jakso yhteensä: ').replace('<td', '<td class="jakso"');
+                sar.forEach(c => { h += solu(e.per.get(c.avain), c.pitka + ': '); });
+                h += '</tr>';
+            });
+            h += '</tbody><tfoot><tr><td class="nimi">Yhteensä (näkyvät sopimukset)</td>';
+            const kokoPer = koosta(rivit, () => 0).get(0);
+            h += solu(kokoPer ? kokoPer.yht : null, 'Jakso yhteensä: ').replace('<td', '<td class="jakso"');
+            sar.forEach(c => { h += solu(kokoPer ? kokoPer.per.get(c.avain) : null, c.pitka + ': '); });
+            h += '</tr></tfoot>';
+            t.innerHTML = h;
+            t.querySelectorAll('tbody tr').forEach(tr => tr.querySelector('td.nimi').addEventListener('click', () => {
+                const si = +tr.dataset.s;
+                S.valitut.has(si) ? S.valitut.delete(si) : S.valitut.add(si);
+                piirra();
+            }));
+        }
+        const ohje = [];
+        ohje.push(S.fokus === 'molemmat' ? 'Solussa ylempi luku = sanktioitavat, alempi = yhteensä (sis. FM). Väri kuvaa yhteensä-lukua.' : 'Väri kuvaa ajamattomuuden määrää (vihreä = vähän, punainen = paljon).');
+        ohje.push('Klikkaa sopimusta nimen kohdalta lisätäksesi sen kuvaajaan.');
+        document.getElementById('sopl-taulu-ohje').textContent = ohje.join(' ');
+
+        // Huomautukset valitulta väliltä
+        const hv = range(S.a, S.b).filter(i => HUOM[KK[i]]);
+        document.getElementById('sopl-huomautukset').innerHTML = hv.length
+            ? '<strong>Valitun aikavälin huomautukset:</strong><br>' + hv.map(i => `⚠ ${kkPitka(i)}: ${HUOM[KK[i]]}`).join('<br>') : '';
+
+        piirraKuvaaja(rivit, sar, per);
+    }
+
+    function piirraKuvaaja(rivit, sar, per) {
+        const valitut = [...S.valitut].filter(si => per.has(si));
+        const labels = sar.map(c => c.label);
+        const ds = [];
+        let otsikko, ohje;
+        const lisaa = (nimi, vari, e) => {
+            const arvot = laji => sar.map(c => { const p = e.per.get(c.avain); return p && p.su > 0 ? nayta(luot(p.su, p.sa, p.fm, laji)) : null; });
+            if (S.fokus !== 'yht') ds.push({ label: nimi + (S.fokus === 'molemmat' ? ' (sanktioitavat)' : ''), data: arvot('sankt'), borderColor: vari, backgroundColor: vari,
+                borderWidth: 2.2, pointRadius: sar.length > 40 ? 0 : 3, tension: 0.2, spanGaps: false });
+            if (S.fokus !== 'sankt') ds.push({ label: nimi + (S.fokus === 'molemmat' ? ' (yhteensä)' : ''), data: arvot('yht'), borderColor: vari, backgroundColor: vari,
+                borderWidth: 1.6, pointRadius: sar.length > 40 ? 0 : 2, tension: 0.2, borderDash: S.fokus === 'molemmat' ? [5, 4] : undefined, spanGaps: false });
+        };
+        if (valitut.length) {
+            otsikko = 'Valitut sopimukset';
+            ohje = valitut.length > 8 ? 'Kuvaajassa näytetään enintään 8 ensimmäistä valittua sopimusta.' : 'Valitse lisää sopimuksia klikkaamalla taulukon rivejä.';
+            valitut.slice(0, 8).forEach((si, k) => lisaa(SOP[si].id, SARJAVARIT[k % SARJAVARIT.length], per.get(si)));
+        } else {
+            otsikko = 'Operaattorit (valittujen sopimusten kilometripainotettu kehitys)';
+            ohje = 'Valitse sopimuksia taulukosta nähdäksesi ne tässä erikseen.';
+            const op = koosta(rivit, r => opRyhma(R.o[r]));
+            [...OPER.slice(0, PAA), MUUT].filter(n => op.has(n)).forEach(n => lisaa(n, opVari(n), op.get(n)));
+        }
+        document.getElementById('sopl-kuvaaja-otsikko').textContent = otsikko;
+        document.getElementById('sopl-kuvaaja-ohje').textContent = ohje + (S.tark === 'jakso' ? ' (Koko jakso -tarkkuudella kuvaajassa on vain yksi piste – valitse Kuukausi tai Vuosi.)' : '');
+        if (chart) chart.destroy();
+        chart = new Chart(document.getElementById('sopl-chart'), {
+            type: 'line',
+            data: { labels, datasets: ds },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10, boxWidth: 16 } },
+                    tooltip: { callbacks: { label: c => c.parsed.y === null ? null : `${c.dataset.label}: ${c.parsed.y.toFixed(2)} %` } }
+                },
+                scales: {
+                    x: { ticks: { color: '#6b8caa', font: { size: 10 }, maxRotation: 60, autoSkip: true }, grid: { display: false } },
+                    y: { ...(S.mittari === 'luot' ? { max: 100 } : { min: 0 }),
+                         ticks: { color: '#6b8caa', font: { size: 11 }, callback: v => v.toFixed(S.mittari === 'ajam' ? 2 : 1) + ' %' }, grid: { color: 'rgba(0,113,188,0.08)' } }
+                }
+            }
+        });
+    }
+
+    // ── Ohjaimet ─────────────────────────────────────────────
+    function asetaSeg(id, avain) {
+        const el = document.getElementById(id);
+        const paivita = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === S[avain]));
+        el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { S[avain] = b.dataset.v; paivita(); piirra(); }));
+        paivita();
+    }
+    asetaSeg('sopl-tarkkuus', 'tark'); asetaSeg('sopl-fokus', 'fokus'); asetaSeg('sopl-mittari', 'mittari');
+
+    const selA = document.getElementById('sopl-alku'), selB = document.getElementById('sopl-loppu');
+    KK.forEach((_, i) => { const o = `<option value="${i}">${kkNro(i)}/${kkVuosi(i)}</option>`; selA.insertAdjacentHTML('beforeend', o); selB.insertAdjacentHTML('beforeend', o); });
+    function paivitaAika() {
+        selA.value = S.a; selB.value = S.b;
+        document.querySelectorAll('#sopl-pikavalinnat button').forEach(b => b.classList.toggle('on', +b.dataset.a === S.a && +b.dataset.b === S.b));
+    }
+    selA.addEventListener('change', () => { S.a = +selA.value; if (S.a > S.b) S.b = S.a; paivitaAika(); piirra(); });
+    selB.addEventListener('change', () => { S.b = +selB.value; if (S.b < S.a) S.a = S.b; paivitaAika(); piirra(); });
+
+    const pika = document.getElementById('sopl-pikavalinnat');
+    const lisaaPika = (teksti, a, b) => { const bt = document.createElement('button'); bt.textContent = teksti; bt.dataset.a = a; bt.dataset.b = b;
+        bt.addEventListener('click', () => { S.a = a; S.b = b; paivitaAika(); piirra(); }); pika.appendChild(bt); };
+    lisaaPika('Kaikki', 0, KK.length - 1);
+    lisaaPika('Viim. 12 kk', Math.max(0, KK.length - 12), KK.length - 1);
+    lisaaPika('Viim. 36 kk', Math.max(0, KK.length - 36), KK.length - 1);
+    [...new Set(KK.map((_, i) => kkVuosi(i)))].forEach(y => {
+        const idx = KK.map((_, i) => i).filter(i => kkVuosi(i) === y);
+        lisaaPika(String(y), idx[0], idx[idx.length - 1]);
+    });
+    paivitaAika();
+
+    const opEl = document.getElementById('sopl-oper');
+    [...OPER.slice(0, PAA), MUUT].forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'sopl-chip on';
+        b.innerHTML = `<span class="hero-dot" style="background:${opVari(n)}"></span>${n}`;
+        b.title = n === MUUT ? OPER.slice(PAA).join(', ') : n;
+        b.addEventListener('click', () => {
+            S.oper.has(n) ? S.oper.delete(n) : S.oper.add(n);
+            b.classList.toggle('on', S.oper.has(n)); piirra();
+        });
+        opEl.appendChild(b);
+    });
+    document.getElementById('sopl-lajittelu').addEventListener('change', e => { S.lajittelu = e.target.value; piirra(); });
+    document.getElementById('sopl-haku').addEventListener('input', e => { S.haku = e.target.value; piirra(); });
+    document.getElementById('sopl-tyhjenna').addEventListener('click', () => { S.valitut.clear(); piirra(); });
+
+    // CSV (pitkä muoto, nykyiset rajaukset ja tarkkuus; ; erotin ja desimaalipilkku Excel-yhteensopivuutta varten)
+    document.getElementById('sopl-csv').addEventListener('click', () => {
+        const rivit = suodata();
+        const sar = new Map(sarakkeet().map(c => [c.avain, c]));
+        const per = koosta(rivit, r => R.s[r]);
+        const d = (v, n) => v === null ? '' : v.toFixed(n).replace('.', ',');
+        const out = [['sopimus_id', 'sopimusnro', 'operaattori', 'jakso', 'suorite_km', 'sankt_km', 'fm_km', 'luotettavuus_pct', 'luotettavuus_yht_pct'].join(';')];
+        [...per.keys()].sort((x, y) => SOP[x].nro - SOP[y].nro).forEach(si => {
+            [...per.get(si).per.entries()].sort((x, y) => x[0] - y[0]).forEach(([pk, e]) => {
+                out.push([SOP[si].id, SOP[si].nro, OPER[SOP[si].op], sar.get(pk).pitka, d(e.su, 1), d(e.sa, 1), d(e.fm, 1),
+                          d(luot(e.su, e.sa, e.fm, 'sankt'), 3), d(luot(e.su, e.sa, e.fm, 'yht'), 3)].join(';'));
+            });
+        });
+        const blob = new Blob(['\ufeff' + out.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = `sopimusluotettavuus_${KK[S.a]}_${KK[S.b]}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    });
+
+    piirra();
+})();
 </script>
 </body>
 </html>
