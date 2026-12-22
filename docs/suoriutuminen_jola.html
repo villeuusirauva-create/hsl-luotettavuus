@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="suoriutuminen_data.js"></script>
+    <script src="sopimusnakyma.js"></script>
     <style>
         :root {
             --hsl-blue:  #0071bc;
@@ -114,6 +115,9 @@
             <div class="hajonta-grid" id="hajonta-grid"></div>
         </div>
     </div>
+
+    <div class="osio-otsikko">Sopimuskohtainen tarkastelu – valitse itse</div>
+    <div id="sopn"></div>
 
     <div class="info-teksti">
         <strong>Mittausmetodista:</strong> JOLA-poikkeamapisteet kertyvät kalustontarkastuksessa
@@ -262,6 +266,22 @@ sopimukset.forEach(s => {
             </div>
             <div class="hajonta-arvo" style="color:${arvoVari(s.jola_arvo)}">${s.jola_arvo} p</div>
         </div>`;
+});
+
+// ── SOPIMUSKOHTAINEN TARKASTELU (käyttäjävalikko, sopimusnakyma.js) ─────────
+luoSopimusnakyma({
+    juuri: 'sopn', data: SUORIUTUMINEN.sopimus_jola, varit: VARIT,
+    otsikko: 'JOLA sopimuksittain', tiedosto: 'jola_sopimukset',
+    jakso: 'kausi', oletusJaksoja: 6, pikavalinnat: [6, 10],
+    painoNimi: 'euroarvo',
+    mittarit: [{ id: 'jola', nimi: 'JOLA-arvo', csv: 'jola_arvo', kerroin: 1, desim: 1, yksikko: ' p', parempi: 'pieni', ymin: 0, eroSkaala: 10,
+        asteikko: [[0,[226,246,234]], [10,[243,249,226]], [20,[255,236,200]], [30,[251,196,184]], [50,[240,150,150]]] }],
+    info: `<strong>Sopimuskohtainen tarkastelu:</strong> jokainen rivi on yksi sopimus, sarakkeet ovat kausia (kevät/syksy), vuosia tai koko valittu jakso.
+        <strong>Pienempi JOLA-arvo on parempi.</strong> Vuosi- ja koko jakso -luvut sekä rivin "Yhteensä" ovat <strong>sopimusten euroarvoilla painotettuja keskiarvoja</strong>
+        (sama menetelmä kuin sivun muissa luvuissa). Jos kauden euroarvo puuttuu, painona käytetään saman sopimuksen lähintä tunnettua euroarvoa.
+        <strong>Ero koko HSL:ään</strong> vertaa sopimusta kaikkien sopimusten painotettuun keskiarvoon samalla jaksolla (miinus = parempi kuin HSL).
+        Oletuksena näytetään vain sopimukset, joilla on tulos viimeisimmältä kaudelta; poista valinta nähdäksesi päättyneet sopimukset.
+        Vanhat sopimustunnukset (H/E/V/SEU + numero) on yhdistetty vastaavaan K-numeroon. * = vuosi sisältää vain osan kausista valitulla aikavälillä.`
 });
 </script>
 </body>

@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="suoriutuminen_data.js"></script>
+    <script src="sopimusnakyma.js"></script>
     <style>
         :root {
             --hsl-blue:  #0071bc;
@@ -146,6 +147,9 @@
             <div class="hajonta-grid" id="hajonta-grid"></div>
         </div>
     </div>
+
+    <div class="osio-otsikko">Sopimuskohtainen tarkastelu – valitse itse</div>
+    <div id="sopn"></div>
 
     <div class="info-teksti">
         <strong>Indikaattoreista:</strong>
@@ -329,6 +333,30 @@ function naytaHajonta(indik, nappi) {
 
 // Näytetään K2 oletuksena
 naytaHajonta('K2_pct', document.querySelector('.toggle-nappi'));
+
+// ── SOPIMUSKOHTAINEN TARKASTELU (käyttäjävalikko, sopimusnakyma.js) ─────────
+luoSopimusnakyma({
+    juuri: 'sopn', data: SUORIUTUMINEN.sopimus_luka, varit: VARIT,
+    otsikko: 'Täsmällisyys sopimuksittain', tiedosto: 'luka_sopimukset',
+    jakso: 'kk', oletusJaksoja: 12, pikavalinnat: [12, 24], oletusMittari: 'K2',
+    painoNimi: 'kuukausikorvaus (€)',
+    mittarit: [
+        { id: 'K2', nimi: 'K2', kuvaus: 'Ehdollinen täsmällisyys (pääindikaattori)', csv: 'K2_pct', kerroin: 100, desim: 1, yksikko: ' %', parempi: 'suuri', eroSkaala: 8,
+          asteikko: [[70,[240,150,150]], [80,[251,196,184]], [85,[255,236,200]], [90,[243,249,226]], [95,[226,246,234]]] },
+        { id: 'K1', nimi: 'K1', kuvaus: 'Lähtöketjujen ensimmäiset lähdöt', csv: 'K1_pct', kerroin: 100, desim: 1, yksikko: ' %', parempi: 'suuri', eroSkaala: 5,
+          asteikko: [[80,[240,150,150]], [86,[251,196,184]], [90,[255,236,200]], [95,[243,249,226]], [98,[226,246,234]]] },
+        { id: 'K3', nimi: 'K3', kuvaus: 'Ajantasauksen jälkeen täsmällisesti lähteneet', csv: 'K3_pct', kerroin: 100, desim: 2, yksikko: ' %', parempi: 'suuri', eroSkaala: 1,
+          asteikko: [[95,[240,150,150]], [97.5,[251,196,184]], [99,[255,236,200]], [99.5,[243,249,226]], [99.9,[226,246,234]]] },
+        { id: 'A', nimi: 'A – Datakattavuus', kuvaus: 'Lähdöistä laskennassa mukana oleva osuus', csv: 'A_kattavuus', kerroin: 100, desim: 2, yksikko: ' %', parempi: 'suuri', eroSkaala: 2,
+          asteikko: [[88,[240,150,150]], [95,[251,196,184]], [98,[255,236,200]], [99.5,[243,249,226]], [100,[226,246,234]]] },
+    ],
+    info: `<strong>Sopimuskohtainen tarkastelu:</strong> jokainen rivi on yksi sopimus, sarakkeet ovat kuukausia, vuosia tai koko valittu jakso. Mittarina on valittavissa
+        <strong>K2</strong> (pääindikaattori), <strong>K1</strong>, <strong>K3</strong> tai <strong>A</strong> (datakattavuus); solun vihjeessä (vie osoitin solun päälle) näkyvät kaikki indikaattorit.
+        Vuosi- ja koko jakso -luvut sekä rivin "Yhteensä" ovat <strong>sopimusten kuukausikorvauksilla painotettuja keskiarvoja</strong> (korvaus kuvaa liikennemäärää),
+        eivät kuukausiprosenttien tavallisia keskiarvoja. <strong>Ero koko HSL:ään</strong> vertaa sopimusta kaikkien sopimusten painotettuun keskiarvoon samalla jaksolla
+        (prosenttiyksikköä, plus = parempi kuin HSL). Oletuksena näytetään vain sopimukset, joilla on tulos viimeisimmältä kuukaudelta.
+        Data saatavilla 01/2023 alkaen. * = vuosi sisältää vain osan kuukausista valitulla aikavälillä.`
+});
 </script>
 </body>
 </html>

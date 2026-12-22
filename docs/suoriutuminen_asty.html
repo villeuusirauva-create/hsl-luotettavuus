@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="suoriutuminen_data.js"></script>
+    <script src="sopimusnakyma.js"></script>
     <style>
         :root {
             --hsl-blue:  #0071bc;
@@ -118,6 +119,9 @@
         </div>
         <div class="viitelinja-info">Bonusraja vaihtelee sopimuksittain (tyypillisesti 3.8–3.9)</div>
     </div>
+
+    <div class="osio-otsikko">Sopimuskohtainen tarkastelu – valitse itse</div>
+    <div id="sopn"></div>
 
     <div class="info-teksti">
         <strong>Mittausmetodista:</strong> ASTY-arvosana on matkustajatutkimuksen painotettu
@@ -275,6 +279,22 @@ sopimukset.forEach(s => {
             </div>
             <div class="hajonta-arvo" style="color:${arvoVari(s.asty_arvo)}">${s.asty_arvo.toFixed(2)}</div>
         </div>`;
+});
+
+// ── SOPIMUSKOHTAINEN TARKASTELU (käyttäjävalikko, sopimusnakyma.js) ─────────
+luoSopimusnakyma({
+    juuri: 'sopn', data: SUORIUTUMINEN.sopimus_asty, varit: VARIT,
+    otsikko: 'ASTY sopimuksittain', tiedosto: 'asty_sopimukset',
+    jakso: 'kausi', oletusJaksoja: 6, pikavalinnat: [6, 10],
+    painoNimi: 'euroarvo',
+    mittarit: [{ id: 'asty', nimi: 'ASTY-arvo', csv: 'asty_arvo', kerroin: 1, desim: 3, yksikko: '', parempi: 'suuri', eroSkaala: 0.15,
+        asteikko: [[3.80,[240,150,150]], [3.90,[251,196,184]], [3.95,[255,236,200]], [4.00,[243,249,226]], [4.10,[226,246,234]]] }],
+    info: `<strong>Sopimuskohtainen tarkastelu:</strong> jokainen rivi on yksi sopimus, sarakkeet ovat kausia (kevät/syksy), vuosia tai koko valittu jakso.
+        <strong>Suurempi ASTY-arvo on parempi.</strong> Vuosi- ja koko jakso -luvut sekä rivin "Yhteensä" ovat <strong>sopimusten euroarvoilla painotettuja keskiarvoja</strong>
+        (sama menetelmä kuin sivun muissa luvuissa). Jos kauden euroarvo puuttuu, painona käytetään saman sopimuksen lähintä tunnettua euroarvoa.
+        <strong>Ero koko HSL:ään</strong> vertaa sopimusta kaikkien sopimusten painotettuun keskiarvoon samalla jaksolla (plus = parempi kuin HSL).
+        Oletuksena näytetään vain sopimukset, joilla on tulos viimeisimmältä kaudelta; poista valinta nähdäksesi päättyneet sopimukset.
+        Vanhat sopimustunnukset (H/E/V/SEU + numero) on yhdistetty vastaavaan K-numeroon. * = vuosi sisältää vain osan kausista valitulla aikavälillä.`
 });
 </script>
 </body>
